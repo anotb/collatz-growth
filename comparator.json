@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "CollatzGrowth.local_bound",
+    "CollatzGrowth.count",
+    "CollatzGrowth.local_blocks",
+    "CollatzGrowth.blocks",
+    "CollatzGrowth.cover",
+    "CollatzGrowth.height",
+    "CollatzGrowth.bound",
+    "CollatzGrowth.growth"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "definition_names": [],
+  "enable_nanoda": true
+}

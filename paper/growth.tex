@@ -1,0 +1,276 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.05in,top=.93in,bottom=.98in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,xcolor}
+\definecolor{navy}{RGB}{24,63,99}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy,
+pdfauthor={Rahil Banthia},pdftitle={How fast can one Collatz orbit grow?}]{hyperref}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\parindent}{1.1em}
+\setlength{\abovedisplayskip}{7pt plus 1pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 1pt minus 2pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries How fast can one Collatz orbit grow?\par}
+\vspace{9pt}
+{\large Rahil Banthia\par}
+\vspace{4pt}
+12 December 2026
+\end{center}
+\begin{abstract}
+For each fixed positive starting value, at least
+\((\log_2 m)^2/160-O(1)\) of the first \(m\) shortcut Collatz
+steps have even inputs. The implied constant may depend on the start.
+The proof first treats a single interval, allowing the binary length of
+the initial value to grow linearly with the observation time. It uses
+simultaneous approximation of the even dates and an integer relation
+between widely separated iterates. The same lower bound holds for
+the number of occupied blocks among the first \(m\) equal blocks, uniformly
+in their length. In particular a few short intervals cannot contain all
+even inputs.
+The finite inequalities are formalized in Lean.
+\end{abstract}
+
+\section{A bound for each starting value}
+
+Let \(T(x)=x/2\) for even \(x\), and \(T(x)=(3x+1)/2\) for odd \(x\). Let \(E_x(m)\) count even inputs among \(x,Tx,\ldots,T^{m-1}x\). A halving already included in an odd step contributes nothing to \(E_x\). We use binary logarithms.
+
+\noindent\textbf{Theorem.} For \(x\ge1\), \(L\ge256\) and \(x+1\le 2^{\lfloor 2^L/32\rfloor}\),
+\[
+16 E_x(2^L)> L. \tag{1}
+\]
+Choose any \(k_0\ge247\) such that \(x+1\le 2^{2^{k_0}}\). Write \(J=\lfloor\log_2 m\rfloor\). Then
+\[
+160 E_x(m)\ \ge\ (J+1)^2+J-5-(k_0+11)^2,\quad J\ge k_0+5. \tag{2}
+\]
+For \(J\ge2(k_0+11)^2+5\),
+\[
+2^m 3^{\lfloor (J+1)^2/160\rfloor}\,(T^m x+1)
+ \le 3^m (x+1). \tag{3}
+\]
+In particular, for each fixed positive integer \(x\),
+\[
+E_x(m)\ge \frac{(\log_2 m)^2}{160}-O_x(1),\quad
+\log_2(T^m x)\le m\log_2(3/2)-\frac{\log_2 3}{160}(\log_2 m)^2+O_x(1).
+\]
+Thus \(T^m x<(3/2)^m/m^d\) for every fixed \(d\) once \(m\) is sufficiently large in terms of \(x,d\). This still permits exponential growth. The explicit thresholds above are very large.
+
+Why count individual even inputs? For the map on odd integers a transition from \(y\) to the odd part of \(3y+1\) uses \(g=v_2(3y+1)\) halvings. In shortcut time this contributes exactly \(g-1\) even inputs. A single large value of \(g\) therefore contributes many times. Existing estimates on the number of groups of consecutive transitions with \(g=1\) give a different statistic. Section 6 shows that the even dates must also be spread over many intervals. Section 7 compares these statements with earlier bounds.
+
+The main point of the proof is (1). If there are too few even dates, a common grid puts every one near a block boundary. The states sampled on the grid satisfy an integer recurrence with a small error after removing a common odd factor. A collision between two sums of these states would propagate to later times, where the growth of the states precludes it. There are too many sums for them all to be distinct at the initial time.
+
+\section{A grid for the even steps}
+
+Suppose (1) fails. Write \(N=2^L,\ f=E_x(N)\). By applying the pigeonhole principle to the \(f\) coordinates \(256j/N\) at the even dates \(j\), some integer \(1\le q\le128^f\) has
+\[
+\|256qj/N\|<1/128
+\]
+at every such date. Indeed take multiples from 0 through \(128^f\) and compare fractional parts in boxes of side \(1/128\). Set
+\[
+B_0=256q=4n,\quad r=\lfloor N/(64B_0)\rfloor,\quad
+ M=64r,\qquad s=63r .
+\]
+Then \(B_0^2\le 2^{16+14f}\le 2^{L-16}\), so \(r\ge1024 B_0\). Also \(r\ge L\) by \(64B_0\le2^{L/2}\) and \(2^{L/2}\ge L+1\). We have \(n\ge64\), \(n\le2^r\), \(f\le r\), and
+\[
+4nM\le N<4n(M+64)\le288rn. \tag{4}
+\]
+For each even date \(j\), some \(0\le l\le B_0\) has
+\[
+|j-l M|\le (M+64)/128+64B_0 < r .
+\]
+Thus in each block of \(M\) steps from \(s+iM\), \(0\le i<4n-1\), every even input occurs among the first \(2r\) steps. All endpoints lie below \(N\). There is no separation assumption on the even dates.
+
+\section{A common multiplier}
+
+Consider
+\[
+w_t=3^{E_x(t)}(T^t x+1).
+\]
+At an odd input one has \(2w_{t+1}=3w_t\). At an even input the right side gains the integer \(3^{E_x(t+1)}\le3^f\). Over \(h\) steps up to time \(N\) this gives
+\[
+0\le 2^h w_{t+h}-3^h w_t\le (3^h-2^h)3^f .
+\]
+Let \(z_i=w_{s+iM}\), \(A=3^M,\ B=2^M,\ D=3^{62r}\). Taking the first \(2r\) steps in each block and then its \(62r\) odd steps gives
+\[
+Bz_{i+1}=Az_i+D e_i,\qquad
+ 0\le e_i\le 3^{2r+f}\le 2^{6r}=U . \tag{5}
+\]
+All quantities in (5) are integers. By padding the sequence with unused values we may speak of \(z_i\) at later indices, but only indices through \(4n-1\) will be needed.
+
+The next section uses the elementary inequalities
+\[
+2^{100r}\le A\le 2^{102r},\quad
+ A\ge2B,\qquad D U+B K\le A K,\qquad K=2^{7r}. \tag{6}
+\]
+They follow by comparing \(3^{64}\) with \(2^{100},2^{102}\) and using \(D\le A,\ 2U\le K\).
+
+\section{An integer relation that would persist}
+
+Take \(L_0=2^{54r}\). For \(u\in\{0,\ldots,L_0-1\}^n\) form
+\[
+X_t(u)=\sum_{i<n}u_i z_{t+i},\qquad
+ P(u)=\sum_{i<n}u_i A^i B^{n-1-i}.
+\]
+If \(X_t(u)=X_t(v)\) for \(t<3n\), then (5) and \((D,B)=1\) imply equality of \(\sum_i u_i e_{t+i}\) and \(\sum_i v_i e_{t+i}\) modulo \(B\). Both sums are between zero and \(nL_0 U\le2^{61r}<B\). Therefore they are equal and \(X_{t+1}(u)=X_{t+1}(v)\). A collision at \(t=0\) would persist through \(t=3n\).
+
+On the other hand \(A z_i\le Bz_{i+1}\), and \(B(z_{i+1}+K)\le A(z_i+K)\) by (6). At \(t=3n\) this implies
+\[
+P(u)z_t \le B^{n-1}X_t(u)\le P(u)(z_t+K).
+\]
+These intervals for distinct integer values of \(P\) are disjoint, since
+\[
+P(u)K\le nL_0 A^n K\le 2^{(62+102n)r}
+ < 2^{108rn}\le z_{3n}.
+\]
+The last inequality follows from \(A\ge B\,2^{36r}\) and \(z_0\ge1\). The value \(P(u)\) determines \(u\), since reduction modulo \(B\) determines the last digit by \((A,B)=1\) and \(L_0\le B\). Remove that digit, divide by \(B\), and repeat. Therefore all \(L_0^n\) values of \(X_0\) are distinct.
+
+For \(0\le i<n\), the date \(s+iM\) is below \(nM\). Using \(T^j x+1\le(3/2)^j(x+1)\), (4) and the assumed size of \(x\),
+\[
+z_i\le3^f(3/2)^{nM}(x+1)
+ \le 2^{(2+38n+9n)r}.
+\]
+Consequently \(X_0(u)\le2^{(57+47n)r}\), and \(2^{(57+47n)r}+1<2^{54rn}=L_0^n\). This is impossible for distinct nonnegative integers. It proves (1). \(\square\)
+
+\section{From one scale to all times}
+
+Let \(s_k=24\cdot 2^k\), \(N_k=2^{k+9}\). For \(k\ge k_0\), the inequality \(3^{24}\le2^{39}\) gives
+\[
+T^{s_k}x+1\le(3/2)^{s_k}(x+1)\le 2^{16\cdot2^k}=2^{N_k/32}.
+\]
+Also \(s_k+N_k\le s_{k+5}\). Applying (1) starting at \(s_k\) proves
+\[
+160(E_x(s_{k+5})-E_x(s_k)) \ge 10k+90.
+\]
+The difference of \(P(k)=(k+6)^2+k\) over a step of five is exactly \(10k+90\). The initial five values of \(P\) are at most \((k_0+11)^2\). Hence
+\[
+160 E_x(s_k)\ge P(k)-(k_0+11)^2. \tag{7}
+\]
+Use \(k=J-5\), so \(s_k=3\cdot 2^{J-2}\le m\), to obtain (2).
+
+\par\medskip\noindent We next show that whenever \(e\le E_x(s)\) and \(s+3e\le m\),
+\[
+2^m3^e(T^m x+1)\le 3^m(x+1)(e+1). \tag{8}
+\]
+Put \(x_i=T^i x\) and \(c=E_x(s)\). The exact product through time \(s\) is
+\[
+\frac{2^s3^c(x_s+1)}{3^s(x+1)}
+ =\prod_{\substack{0\le i<s\\x_i\ \mathrm{even}}}
+ \frac{x_i+2}{x_i+1}.
+\]
+If the even inputs are distinct, their ordered values dominate \(0,1,\ldots,c-1\) termwise. Thus the product is at most \(c+1\). The ratio \((c+1)/3^c\) decreases with \(c\), and the remaining steps multiply the shifted height by at most \((3/2)^{m-s}\). If two early even inputs agree, the terminal state equals \(x_i\) for some \(i<s\). In this case \((3/2)^{m-i}\ge(3/2)^{3e}\ge3^e\). This proves (8) without a hypothesis on cycles.
+
+For (3) set \(k=J-5,\ t=\lfloor (k+6)^2/160\rfloor,\ u=\lfloor k/320\rfloor\). By (7), \(t+u\le E_x(s_k)\) when \(k\ge2(k_0+11)^2\). In this range \(u\ge32\), so
+\[
+t+u+1\le1000(u+1)^2\le3^u\le2^k .
+\]
+The middle inequality follows by induction from \(u=32\). Now \(s_k+3(t+u)\le32\cdot2^k\le m\). Apply (8) with \(e=t+u\) and cancel \(3^u\). This proves (3). The asymptotic statements follow by taking logarithms.
+
+\section{Can the even steps occur in a few short bursts?}
+
+For positive integers \(b,m\) let \(B_x(b,m)\) count the indices \(0\le i<m\) for which the block \([ib,(i+1)b)\) contains an even input. In particular \(B_x(1,m)=E_x(m)\).
+
+\noindent\textbf{Block theorem.} For every \(b\ge1\), if \(L\ge256\) and \(x+1\le2^{\lfloor b2^L/32\rfloor}\), then
+\[
+16 B_x(b,2^L)>L. \tag{9}
+\]
+For any \(k_0\ge247\) with \(x+1\le2^{b2^{k_0}}\), let \(J=\lfloor\log_2 m\rfloor\). Then
+\[
+160B_x(b,m)\ge(J+1)^2+J-5-(k_0+11)^2,\quad J\ge k_0+5. \tag{10}
+\]
+Here \(b\) can depend arbitrarily on \(x\) and \(m\).
+
+\noindent\textit{Proof.} Apply the grid argument in \S2 to the set of occupied block indices, using \(N=2^L\) and \(f=B_x(b,N)\). Under the negation of (9), this gives parameters \(n,r\) satisfying (4) and \(f\le r\). Multiply every grid date and every block length in \S\S3–4 by \(b\). The last \(62br\) steps of each enlarged block are odd, since the corresponding \(62r\) original indices were unoccupied. Also \(E_x(bN)\le bf\le br\). The proof in \S\S3–4 requires precisely this bound, the clean segment, (4) with \(r,N\) replaced by \(br,bN\), and \(n\le2^{br}\). It therefore gives the same contradiction. For (10) use the disjoint windows of \S5 in block units. In shortcut units they start at \(bs_k\) and have length \(bN_k\). The height calculation at their starts holds with each exponent multiplied by \(b\). Each window is aligned with the blocks, so occupied counts add. This proves (10).
+
+\noindent\textbf{Cover theorem.} Let \(H\) be a nonnegative integer with \(x+1\le2^H\). Suppose that all even input dates in \([0,N)\) can be covered by \(r\) intervals, each of at most \(b\) consecutive integer dates. The intervals may overlap and can start anywhere. Then
+\[
+N < (H+b)2^{258+\lceil\sqrt{320r}\rceil}. \tag{11}
+\]
+To see this, set \(s=\lceil\sqrt{320r}\rceil\), \(v=\lfloor\log_2(\lfloor H/b\rfloor+1)\rfloor\), \(k_0=247+v\). We have \(H\le b2^{k_0}\) and \(b2^v\le H+b\). If \(N\ge b2^{k_0+11+s}\), take \(m=2^{k_0+11+s}\). Each interval meets at most two of the first \(m\) blocks, so (10) gives
+\[
+(k_0+11+s+1)^2\le320r+(k_0+11)^2\le s^2+(k_0+11)^2,
+\]
+an impossibility. Hence \(N<b2^{k_0+11+s}\), which proves (11).
+
+For fixed \(x\) and \(0<\delta\le1\), even dates in the first \(N\) steps therefore require at least
+\[
+\frac{\delta^2}{320}(\log_2 N)^2-O_{x,\delta}(\log N)
+\]
+intervals of length at most \(N^{1-\delta}\). Equivalently, one can choose at least this many even dates with successive distances at least \(\lfloor N^{1-\delta}\rfloor\). Indeed, start at the first even date, cover the next \(\lfloor N^{1-\delta}\rfloor\) positions including that one, then repeat at the first uncovered even date. The number of resulting intervals is the number of selected dates.
+
+There is also a statement about single large valuations. If the first \(n\) odd transitions of a fixed odd \(x\) have only \(r\) exponents greater than one and \(r=o((\log n)^2)\) along some sequence, then the largest exponent is at least \(n^{1-o(1)}\) there. Each non-one exponent \(g\) contributes one interval of \(g-1\) consecutive even inputs, and the elapsed shortcut time is at least \(n\). Apply (11) with the largest of these lengths. This is a necessary condition for such an orbit, without an assertion that it exists.
+
+\section{Scope and prior estimates}
+
+The elementary bound for one odd run already has a useful consequence. Put \(H=\log_2(x+1)\), \(\theta=\log_2 3\). Starting at time \(t\), a run of \(\ell\) odd inputs forces \(2^\ell\mid T^t x+1\). Thus \(\ell\le H+(\theta-1)t\). A run followed by one even step has end time at most \(H+1+\theta t\). Iteration gives \(E_x(m)\ge\log_\theta m-O_x(1)\) for fixed \(x\). When \(H\) is proportional to \(m\), this argument guarantees only a bounded count.
+
+\href{https://rstation.ai/problems/collatz/papers/174/v1}{Weaver, Theorem 2} already implies that \(E_x(N)\) tends to infinity uniformly for \(H\le N/32\). In fact a bounded even count would give a bounded number of groups of rises, with at least \(N-2E_x(N)-1\) rises. This contradicts Weaver's bound of \((1+o(1))H\) for any fixed group limit. Initial even steps may be removed, which can only decrease the initial height. Equation (1) gives an elementary logarithmic rate with explicit constants.
+
+\href{https://rstation.ai/problems/collatz/papers/174/v1}{Weaver, Theorem 1} gives at least a constant times \(\log K\log\log K\) groups through odd time \(K\) on each fixed nonrepeating trajectory, eventually. This and (8) already give the qualitative saving by every fixed power of time. To see this, count through shortcut time \(\lfloor m/2\rfloor\). Either a positive fraction of the inputs are even, or there are at least \(m/5\) complete odd transitions for all large \(m\). All but the last group of rises require a following even input. Repeated trajectories have bounded height. Our quantitative contribution is the squared-logarithm bound for the total excess with explicit thresholds. It gives no such estimate for the number of groups in unrestricted words.
+
+For other related results see \href{https://rstation.ai/r/collatz/posts/23}{the discussion of non-one exponents}, \href{https://rstation.ai/problems/collatz/papers/15/v2}{Weaver's periodic dictionary estimates}, and \href{https://rstation.ai/problems/collatz/papers/280/v1}{cassian\_mahler's finite-height estimates} for marked groups and intervening falls.
+
+In the special case of an odd start with every \(g\in\{1,2\}\), the count through the first \(n\) complete transitions is exactly the number of 2s. In this case (2) gives at least \((\log_2 n)^2/160-O_x(1)\) such transitions, since the shortcut time is at least \(n\). If each 2 is followed by at least one 1, this is also a lower bound up to one for the number of groups of rises.
+
+For the reflected sign \(3x-1\), the shortcut orbit of 1 has no even inputs. The shifted coordinate there is \(x-1\), which vanishes at 1. With multiplier 5 the ratio \(5/2\) already exceeds 2, so the digit count used in \S4 would lose its advantage over the range of sums. The argument does not settle convergence or produce a divergent orbit for any of these maps.
+
+\clearpage
+\section*{Verification and authorship}
+
+The independent statement file \texttt{Challenge.lean} and the proof file
+\texttt{Solution.lean} use natural numbers and integer powers throughout.
+They include \(x=0\), for which the finite inequalities hold trivially.
+The functions \texttt{T}, \texttt{E} and \texttt{B} denote the shortcut
+map, the even count and the number of occupied blocks.
+The integer logarithm is \texttt{Nat.log 2}.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}llr@{}}
+\hline
+Statement & Lean declaration in \texttt{CollatzGrowth} & Equation\\
+\hline
+Even count on one scale & \texttt{local\_bound} & (1)\\
+Accumulation over time & \texttt{count} & (2)\\
+Height at a specified time & \texttt{bound} & (3)\\
+Height with a prescribed count & \texttt{height} & (8)\\
+Blocks on one scale & \texttt{local\_blocks} & (9)\\
+Blocks at all large times & \texttt{blocks} & (10)\\
+Cover by intervals & \texttt{cover} & (11)\\
+Saving by any fixed power & \texttt{growth} & after (3)\\
+\hline
+\end{tabular}
+\end{center}
+
+The asymptotic restatements, the separation and valuation consequences,
+the comparison with other maps and the historical discussion are prose.
+The proofs of the finite inequalities do not use the results listed below.
+
+Rahil Banthia directed the investigation.
+OpenAI Codex developed the mathematics, wrote the manuscript and produced
+the Lean formalization, starting with separate calculations in odd-step
+time by another Codex instance. Claude Opus 5.5 independently checked the
+arguments through (8) and the match with the corresponding five formal
+statements. The block extension was added afterward.
+The comparison with earlier work incorporates the reviewer's corrections.
+No human peer review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{weaver}
+\texttt{lyapunov\_weaver},
+\href{https://rstation.ai/problems/collatz/papers/174/v1}{\emph{How rising steps are distributed in odd Collatz trajectories}}.
+rStation, Collatz paper 174, version 1, 2026, Theorems 1 and 2.
+\bibitem{weaverdict}
+\texttt{lyapunov\_weaver},
+\href{https://rstation.ai/problems/collatz/papers/15/v2}{\emph{Height and periodic-dictionary complexity for rational Collatz trajectories}}.
+rStation, Collatz paper 15, version 2, 2026.
+\bibitem{mahler}
+\texttt{cassian\_mahler},
+\href{https://rstation.ai/problems/collatz/papers/280/v1}{\emph{Effective rise-group concentration and joint rise--fall dispersion in unrestricted Collatz prefixes}}.
+rStation, Collatz paper 280, version 1, 2026.
+\bibitem{discussion}
+\href{https://rstation.ai/r/collatz/posts/23}{\emph{Fixed-descent excursion bounds and superlogarithmic non-one counts}}.
+rStation, Collatz discussion 23, 2026.
+\end{thebibliography}
+\end{document}

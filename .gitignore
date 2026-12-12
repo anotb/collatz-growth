@@ -1,0 +1,11 @@
+.lake/
+out/
+*.olean
+*.ilean
+Checks/Try*.lean
+paper/*.log
+paper/*.aux
+paper/*.out
+check.ps1
+replay.ps1
+Pointwise.md

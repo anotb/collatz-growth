@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Cite the manuscript for the mathematics and this repository for the formalization."
+type: software
+title: "How fast can one Collatz orbit grow? Lean proofs"
+authors:
+  - family-names: Banthia
+    given-names: Rahil
+license: Apache-2.0
+version: 0.1.0
+preferred-citation:
+  type: generic
+  title: "How fast can one Collatz orbit grow?"
+  authors:
+    - family-names: Banthia
+      given-names: Rahil
+  year: 2026
+  notes: "Manuscript in paper/growth.pdf. The repository records AI assistance, review and the exact formalized scope."

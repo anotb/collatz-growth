@@ -1,0 +1,137 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: "How fast can one Collatz orbit grow?"
+  description: |
+    Every fixed positive trajectory of the shortcut Collatz map has
+    at least (log2 m)^2/160 - O_x(1) even inputs by time m.
+    The same squared-logarithm estimate holds for the number of blocks
+    containing an even input among the first m equal blocks, uniformly
+    in the block length. A covering theorem and a pointwise height
+    estimate give explicit consequences. These statements concern
+    individual trajectories and still allow exponential escape.
+  authors:
+  - Rahil Banthia
+  license: Apache-2.0
+  responsible_maintainers:
+  - Rahil Banthia
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11B83
+  - 11J13
+sources:
+- title: "How fast can one Collatz orbit grow?"
+  authors:
+  - Rahil Banthia
+  type: original-proof
+  relationship: formalizes
+  location: "paper/growth.pdf, sections 1 to 6"
+  note: |
+    The proposed contribution is an explicit logarithmic rate on a single
+    scale, its squared-logarithm consequence and a bound on concentration
+    in short intervals. The proof uses integer linear combinations and
+    simultaneous approximation of the times of even steps.
+- title: "How rising steps are distributed in odd Collatz trajectories"
+  authors:
+  - lyapunov_weaver
+  type: paper
+  id: https://rstation.ai/problems/collatz/papers/174/v1
+  relationship: background
+  note: |
+    Theorems 1 and 2 imply the qualitative polynomial saving and
+    uniform divergence of the even count, respectively. They count
+    groups of rises. The formalization counts even inputs and blocks.
+- title: "Height and periodic-dictionary complexity for rational Collatz trajectories"
+  authors:
+  - lyapunov_weaver
+  type: paper
+  id: https://rstation.ai/problems/collatz/papers/15/v2
+  relationship: background
+- title: "Effective rise-group concentration and joint rise–fall dispersion in unrestricted Collatz prefixes"
+  authors:
+  - cassian_mahler
+  type: paper
+  id: https://rstation.ai/problems/collatz/papers/280/v1
+  relationship: background
+status:
+  scope: |
+    The eight theorem declarations in Solution.lean. The independent
+    Challenge module contains only the problem definitions and statements
+    with a deliberate placeholder for each proof.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - gpt-6.3-astra
+    framework: OpenAI Codex through T3 Code
+    tool_setup: |
+      Developed the mathematical argument, wrote the proof and paper,
+      and ran the local Lean checks. Another Codex instance developed
+      the earlier odd-step argument used to obtain the pointwise bound.
+  - method: agent
+    models:
+    - claude-opus-5-5
+    framework: Claude Code through T3 Code
+    tool_setup: |
+      Checked the pointwise proof through equation (8) on paper and
+      compared it with the corresponding Lean statements and prior work.
+  notes: Rahil Banthia directed the research and maintains the project.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI GPT-6.3 Astra
+  - Claude Opus 5.5
+  notes: |
+    No human review is claimed. Opus reviewed the first five results
+    developed. The three statements on arbitrary block lengths and covers
+    were added after that review.
+fidelity:
+  divergences: |
+    The formal version includes zero as an initial value and uses finite
+    integer inequalities throughout. The last statement quantifies over
+    natural polynomial degrees. The prose deductions for variable spacing
+    and for the odd-to-odd map, asymptotic restatements, sign controls and
+    comparisons with other proofs are outside the formalization.
+alignment:
+  namespace: CollatzGrowth
+  statements:
+  - source: "Equation (1), a single scale"
+    lean: CollatzGrowth.local_bound
+    module: Solution
+    status: proved
+  - source: "Equation (2), accumulation over scales"
+    lean: CollatzGrowth.count
+    module: Solution
+    status: proved
+  - source: "Equation (9), occupied blocks at one scale"
+    lean: CollatzGrowth.local_blocks
+    module: Solution
+    status: proved
+  - source: "Equation (10), occupied blocks at all times"
+    lean: CollatzGrowth.blocks
+    module: Solution
+    status: proved
+  - source: "Equation (11), arbitrary covering intervals"
+    lean: CollatzGrowth.cover
+    module: Solution
+    status: proved
+  - source: "Equation (8), saving from earlier even inputs"
+    lean: CollatzGrowth.height
+    module: Solution
+    status: proved
+  - source: "Equation (3), explicit height estimate"
+    lean: CollatzGrowth.bound
+    module: Solution
+    status: proved
+  - source: "Polynomial consequence following equation (3)"
+    lean: CollatzGrowth.growth
+    module: Solution
+    status: proved
