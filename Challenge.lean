@@ -4,6 +4,7 @@ Released under Apache 2.0 license.
 -/
 module
 
+public import Mathlib.Algebra.Group.Nat.Defs
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Range
