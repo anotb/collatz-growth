@@ -26,7 +26,7 @@ sources:
   authors:
   - Rahil Banthia
   type: original-proof
-  relationship: formalizes
+  relationship: other
   location: "paper/growth.pdf, sections 1 to 6"
   note: |
     The proposed contribution is an explicit logarithmic rate on a single
